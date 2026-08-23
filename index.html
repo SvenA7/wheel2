@@ -74,8 +74,8 @@
       font-size: 0.85rem;
       color: var(--muted);
     }
-    .footer-note a{color:#a9c9ff;text-decoration:none}
-    .footer-note a:hover,.footer-note a:focus{text-decoration:underline}
+    .footer-note a{color:#8fb1ff;text-decoration:none}
+    .footer-note a:hover{text-decoration:underline}
 
     .guide{margin-top:20px}
     .guide h2{margin:0 0 12px;font-size:1.15rem}
@@ -203,9 +203,11 @@
       </div>
     </div>
       <footer class="footer-note">
-        © 2026 Sven Armbrüster ·
-        <a href="datenschutz.html">Datenschutz / Privacy</a> ·
-        <a href="impressum.html">Impressum / Legal notice</a>
+        <span>© 2025 Sven Armbrüster</span>
+        <span aria-hidden="true"> · </span>
+        <a href="/impressum" target="_top">Impressum</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/datenschutz" target="_top">Datenschutz</a>
       </footer>
   </div>
 
@@ -363,7 +365,7 @@ const PolarOuterLabels = {
       chart = new Chart(ctx, { type, data, options, plugins });
     }
 
-    function download(){
+    async function download(){
       if(!chart) return;
 
       const now = new Date();
@@ -401,10 +403,50 @@ const PolarOuterLabels = {
 
       ctx.drawImage(chartCanvas, 0, extraTop);
 
-      const a = document.createElement('a');
-      a.download = `Wheel-of-life_${safeName}_${dateStr}.png`;
-      a.href = exportCanvas.toDataURL('image/png');
-      a.click();
+      const filename = `Wheel-of-life_${safeName}_${dateStr}.png`;
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      const isMobileDevice = navigator.userAgentData?.mobile ??
+        (isIPadOS || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
+
+      // Desktop: use the original direct-download method. It runs immediately
+      // during the click event and is broadly supported by desktop browsers.
+      if (!isMobileDevice) {
+        const downloadLink = document.createElement('a');
+        downloadLink.download = filename;
+        downloadLink.href = exportCanvas.toDataURL('image/png');
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+        return;
+      }
+
+      const blob = await new Promise(resolve => exportCanvas.toBlob(resolve, 'image/png'));
+      if (!blob) return;
+
+      // Only mobile devices use the native share sheet. Desktop browsers keep
+      // the familiar direct-download behavior even if they support Web Share.
+      if (typeof File !== 'undefined' && navigator.share) {
+        const file = new File([blob], filename, { type: 'image/png' });
+
+        if (navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: titleText });
+            return;
+          } catch (error) {
+            // Closing the share sheet is intentional; other errors fall back to
+            // the regular download method below.
+            if (error?.name === 'AbortError') return;
+          }
+        }
+      }
+
+      // Mobile fallback if file sharing is unavailable.
+      const downloadLink = document.createElement('a');
+      downloadLink.download = filename;
+      downloadLink.href = exportCanvas.toDataURL('image/png');
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
     }
 
 
