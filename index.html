@@ -118,7 +118,6 @@
         </div>
         <div class="btns">
           <button class="primary" id="rebuild">Build inputs</button>
-          <button id="renderBtn">Update chart</button>
           <button id="downloadBtn">Download PNG</button>
         </div>
       </div>
@@ -235,7 +234,6 @@
     const rowsEl = document.getElementById('rows');
     const areasEl = document.getElementById('areas');
     const rebuildBtn = document.getElementById('rebuild');
-    const renderBtn = document.getElementById('renderBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     const chartTypeEl = document.getElementById('chartType');
     const personNameEl = document.getElementById('personName');
@@ -416,7 +414,6 @@ const PolarOuterLabels = {
         filledLabel:'Filled (Radar)',
         showScaleLabel:'Show radial grid',
         rebuild:'Build inputs',
-        renderBtn:'Update chart',
         downloadBtn:'Download PNG',
         labelHeader:'Label',
         valueHeader:'Value (1–10)',
@@ -447,7 +444,6 @@ const PolarOuterLabels = {
         filledLabel:'Gefüllt (Radar)',
         showScaleLabel:'Radiales Raster anzeigen',
         rebuild:'Eingabefelder erstellen',
-        renderBtn:'Diagramm erstellen',
         downloadBtn:'PNG herunterladen',
         labelHeader:'Bereich',
         valueHeader:'Wert (1–10)',
@@ -481,7 +477,7 @@ const PolarOuterLabels = {
       };
 
       ['title','subtitle','areasLabel','chartTypeLabel','personNameLabel','radarOption','polarOption',
-       'filledLabel','showScaleLabel','rebuild','renderBtn','downloadBtn','labelHeader','valueHeader',
+       'filledLabel','showScaleLabel','rebuild','downloadBtn','labelHeader','valueHeader',
        'tipLabel','tipText','categoryTitle','categorySmall','guideTitle']
         .forEach(id => setText(id, t[id]));
 
@@ -519,7 +515,6 @@ const PolarOuterLabels = {
     langDeBtn.addEventListener('click', () => setLanguage('de'));
 
     rebuildBtn.addEventListener('click', buildRows);
-    renderBtn.addEventListener('click', render);
     downloadBtn.addEventListener('click', download);
     chartTypeEl.addEventListener('change', render);
     filledEl.addEventListener('change', render);
