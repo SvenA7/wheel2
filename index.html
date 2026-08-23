@@ -35,7 +35,8 @@
     button.primary{background:linear-gradient(180deg,#2a61ff,#1d46c9);border-color:#2041b0}
     button:disabled{opacity:.6;cursor:not-allowed}
 
-    .grid{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .grid{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+    .grid > *{min-width:0;}
     .table{background:var(--card);border:1px solid #202837;border-radius:12px;overflow:hidden}
     table{width:100%;border-collapse:collapse}
     th,td{padding:8px 12px;border-bottom:1px solid #202837}
